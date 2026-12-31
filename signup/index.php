@@ -16,8 +16,8 @@ if (!empty($_COOKIE['username']) && !empty($_COOKIE['session_token']) && session
 }
 
 if (!empty($_COOKIE['username'])) {
-    $username = $_COOKIE['username'];
-    $user = $query->select('users', 'id, role', "username = ?", [$username], 's')[0] ?? null;
+    $user = $query->userFromCookies();
+    $username = $user['username'] ?? null;
 
     if (!empty($user)) {
         $_SESSION['loggedin'] = true;
@@ -98,8 +98,8 @@ if (
     ];
 
     $user = $query->insert('users', $data);
-
-    if (!empty($user)) {
+    if (!empty($user) && !is_string($user)) {
+        session_regenerate_id(true);
         $user_id = $query->select('users', 'id', 'username = ?', [$username], 's')[0]['id'];
 
         $_SESSION['loggedin'] = true;
@@ -116,7 +116,7 @@ if (
             setcookie($name, $value, [
                 'expires' => time() + (86400 * 30),
                 'path' => '/',
-                'secure' => true,
+                'secure' => str_starts_with(SITE_PATH, 'https://'),
                 'httponly' => true,
                 'samesite' => 'Strict'
             ]);

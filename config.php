@@ -4,12 +4,18 @@ define("DB_USERNAME", "root");
 define("DB_PASSWORD", "");
 define("DB_NAME", "test_platform");
 
-define("SITE_PATH", $_SERVER['REQUEST_SCHEME'] . "://" . $_SERVER['HTTP_HOST']);
+define("SITE_PATH", (($_SERVER['REQUEST_SCHEME'] ?? '') ?: ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http')) . "://" . $_SERVER['HTTP_HOST']);
 date_default_timezone_set('Etc/GMT-5');
 
 const ROLES = [
     'user' => '/user/'
 ];
+
+// Escapes a value for HTML output.
+function e($value)
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
 
 class Database
 {
@@ -112,7 +118,38 @@ class Database
 
     public function hashPassword($password)
     {
-        return hash_hmac('sha256', $password, 'iqbolshoh');
+        return password_hash($password, PASSWORD_DEFAULT);
+    }
+
+    // Accepts bcrypt/argon hashes and the legacy HMAC-SHA256 hashes of older installs.
+    public function verifyPassword($password, $hash)
+    {
+        if (password_get_info($hash)['algo'] !== null) {
+            return password_verify($password, $hash);
+        }
+
+        return hash_equals($hash, hash_hmac('sha256', $password, 'iqbolshoh'));
+    }
+
+    // Restores a login from the "remember me" cookies only when the session token
+    // still belongs to that user in active_sessions.
+    public function userFromCookies()
+    {
+        $username = $_COOKIE['username'] ?? '';
+        $token = $_COOKIE['session_token'] ?? '';
+        if ($username === '' || $token === '') {
+            return null;
+        }
+
+        $rows = $this->select(
+            'users u JOIN active_sessions s ON s.user_id = u.id',
+            'u.id, u.username, u.role',
+            'u.username = ? AND s.session_token = ?',
+            [$username, $token],
+            'ss'
+        );
+
+        return is_array($rows) ? ($rows[0] ?? null) : null;
     }
 
     public function checkUserSession($role)

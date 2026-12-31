@@ -18,20 +18,22 @@ if (isset($_GET['url'])) {
     $tru_falses = $query->select('tru_false', '*', "subject_id = ?", [$subjectid], 'i');
     $dropdowns = $query->select('dropdown', '*', "subject_id = ?", [$subjectid], 'i');
     $fill_in_the_blanks = $query->select('fill_in_the_blank', '*', "subject_id = ?", [$subjectid], 'i');
+    $matchings = $query->select('matching', '*', "subject_id = ?", [$subjectid], 'i');
 
     shuffle($tests);
     shuffle($tru_falses);
     shuffle($dropdowns);
     shuffle($fill_in_the_blanks);
+    shuffle($matchings);
 
     if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $correctAnswersCount = 0;
 
         foreach ($tests as $test) {
             $testid = $test['id'];
-            $correctOption = $query->select('test_options', 'id', "test_id = $testid AND is_correct = 1");
+            $correctOption = $query->select('test_options', 'id', "test_id = ? AND is_correct = 1", [$testid], 'i');
 
-            $correctAnswerId = $correctOption[0]['id'];
+            $correctAnswerId = $correctOption[0]['id'] ?? null;
 
             if (isset($_POST["test_answer_$testid"]) && $_POST["test_answer_$testid"] == $correctAnswerId) {
                 $correctAnswersCount++;
@@ -59,8 +61,15 @@ if (isset($_GET['url'])) {
             }
         }
 
-        $totalQuestions = count($tests) + count($tru_falses) + count($dropdowns) + count($fill_in_the_blanks);
-        $percentage = ($correctAnswersCount / $totalQuestions) * 100;
+        foreach ($matchings as $matching) {
+            $answer = $_POST["matching_answer_{$matching['id']}"] ?? null;
+            if ($answer !== null && trim($answer) === trim($matching['right_side'])) {
+                $correctAnswersCount++;
+            }
+        }
+
+        $totalQuestions = count($tests) + count($tru_falses) + count($dropdowns) + count($fill_in_the_blanks) + count($matchings);
+        $percentage = $totalQuestions > 0 ? ($correctAnswersCount / $totalQuestions) * 100 : 0;
 
         $participant_name = trim($_POST['participant_name'] ?? '') ?: 'Anonymous';
 
@@ -100,7 +109,7 @@ if (isset($_GET['url'])) {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Test | <?= $subject[0]['title'] ?></title>
+        <title>Test | <?= e($subject[0]['title']) ?></title>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     </head>
 
@@ -368,13 +377,13 @@ if (isset($_GET['url'])) {
 
 
             <section class="section call-to-action">
-                <h2 class="section__title"><?= $subject[0]['title'] ?></h2>
-                <p class="section__content"><?= $subject[0]['description'] ?></p>
+                <h2 class="section__title"><?= e($subject[0]['title']) ?></h2>
+                <p class="section__content"><?= e($subject[0]['description']) ?></p>
             </section>
 
             <br>
 
-            <?php if (!empty($tests) || !empty($tru_falses) || !empty($dropdowns) || !empty($fill_in_the_blanks)): ?>
+            <?php if (!empty($tests) || !empty($tru_falses) || !empty($dropdowns) || !empty($fill_in_the_blanks) || !empty($matchings)): ?>
                 <form method="post">
 
                     <div class="task_item" style="animation-delay: <?= $delay += 0.05 ?>s">
@@ -388,12 +397,12 @@ if (isset($_GET['url'])) {
                             <div class="task_item" style="animation-delay: <?= $delay ?>s">
                                 <?php foreach ($tests as $test):
                                     $testid = $test['id'];
-                                    $options = $query->select('test_options', '*', "test_id = $testid");
+                                    $options = $query->select('test_options', '*', "test_id = ?", [$testid], 'i');
                                     shuffle($options);
                                     ?>
                                     <div id="delay-animation" style="animation-delay: <?= $delay += 0.05 ?>s">
                                         <label for="test_question_<?= $testid; ?>">
-                                            <p style="white-space: pre-wrap;"><?= ($test_count++) . ')   ' . $test['question'] ?></p>
+                                            <p style="white-space: pre-wrap;"><?= ($test_count++) . ')   ' . e($test['question']) ?></p>
                                         </label><br>
 
                                         <div class="options">
@@ -401,7 +410,7 @@ if (isset($_GET['url'])) {
                                                 <label>
                                                     <input type="radio" name="test_answer_<?= $testid; ?>"
                                                         id="test_answer_<?= $option['id']; ?>"
-                                                        value="<?= $option['id'] ?>"><?= $option['option_text'] ?>
+                                                        value="<?= $option['id'] ?>"><?= e($option['option_text']) ?>
                                                 </label><br>
                                             <?php endforeach; ?>
                                         </div>
@@ -419,7 +428,7 @@ if (isset($_GET['url'])) {
                                 <?php foreach ($tru_falses as $tru_false): ?>
                                     <div id="delay-animation" style="animation-delay: <?= $delay ?>s">
                                         <label for="tru_false_statement_<?= $tru_false['id']; ?>">
-                                            <p style="white-space: pre-wrap;"> <?= ($test_count++) . ')   ' . $tru_false['statement'] ?>
+                                            <p style="white-space: pre-wrap;"> <?= ($test_count++) . ')   ' . e($tru_false['statement']) ?>
                                             </p>
                                         </label><br>
                                         <div class="options">
@@ -452,14 +461,14 @@ if (isset($_GET['url'])) {
                                     <div id="delay-animation" style="animation-delay: <?= $delay += 0.05 ?>s">
                                         <?php shuffle($dropdownOptions); ?>
                                         <label for="dropdown_question_<?= $dropdown['id']; ?>">
-                                            <p style="white-space: pre-wrap;"><?= ($test_count++) . ')   ' . $dropdown['question'] ?>
+                                            <p style="white-space: pre-wrap;"><?= ($test_count++) . ')   ' . e($dropdown['question']) ?>
                                             </p>
                                         </label><br>
                                         <select name="dropdown_answer_<?= $dropdown['id']; ?>"
                                             id="dropdown_question_<?= $dropdown['id']; ?>" class="dropdown">
                                             <option value="" disabled selected>-- Select Section --</option>
                                             <?php foreach ($dropdownOptions as $dropdownOption): ?>
-                                                <option value="<?= $dropdownOption ?>"><?= $dropdownOption ?></option>
+                                                <option value="<?= e($dropdownOption) ?>"><?= e($dropdownOption) ?></option>
                                             <?php endforeach; ?>
                                         </select><br>
                                         <hr>
@@ -476,10 +485,37 @@ if (isset($_GET['url'])) {
                                 <?php foreach ($fill_in_the_blanks as $blank): ?>
                                     <div id="delay-animation" style="animation-delay: <?= $delay += 0.05 ?>s">
                                         <label for="fill_in_the_blank_<?= $blank['id']; ?>">
-                                            <p style="white-space: pre-wrap;"><?= ($test_count++) . ')   ' . $blank['sentence'] ?> </p>
+                                            <p style="white-space: pre-wrap;"><?= ($test_count++) . ')   ' . e($blank['sentence']) ?> </p>
                                         </label><br>
                                         <input type="text" name="fill_in_the_blank_answer_<?= $blank['id']; ?>"
                                             placeholder="Enter your answer"><br>
+                                        <hr>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div id="delay-animation" style="animation-delay: <?= $delay += 0.05 ?>s">
+                        <?php if (!empty($matchings)): ?>
+                            <h3 class="title_h3">Matching Questions</h3>
+                            <div class="task_item">
+                                <?php
+                                $matchingOptions = array_column($matchings, 'right_side');
+                                shuffle($matchingOptions);
+                                ?>
+                                <?php foreach ($matchings as $matching): ?>
+                                    <div id="delay-animation" style="animation-delay: <?= $delay += 0.05 ?>s">
+                                        <label for="matching_answer_<?= $matching['id']; ?>">
+                                            <p style="white-space: pre-wrap;"><?= ($test_count++) . ')   ' . e($matching['left_side']) ?></p>
+                                        </label><br>
+                                        <select name="matching_answer_<?= $matching['id']; ?>"
+                                            id="matching_answer_<?= $matching['id']; ?>" class="dropdown">
+                                            <option value="" disabled selected>-- Select a match --</option>
+                                            <?php foreach ($matchingOptions as $matchingOption): ?>
+                                                <option value="<?= e($matchingOption) ?>"><?= e($matchingOption) ?></option>
+                                            <?php endforeach; ?>
+                                        </select><br>
                                         <hr>
                                     </div>
                                 <?php endforeach; ?>

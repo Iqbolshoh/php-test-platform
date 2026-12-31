@@ -26,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['insert'])) {
     $description = $_POST['description'];
 
     $insert = $query->insert('subjects', [
+        'user_id' => $_SESSION['user_id'],
         'title' => $title,
         'description' => $description,
         'url' => generateSlug($query, $title)
@@ -33,20 +34,22 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['insert'])) {
 
     if ($insert) {
         header("Location: ./topics.php");
+        exit;
     }
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete'])) {
-    $id = $_POST['id'];
+    $id = (int) $_POST['id'];
     $delete = $query->delete('subjects', "id = $id");
 
     if ($delete) {
         header("Location: ./topics.php");
+        exit;
     }
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
-    $id = $_POST['id'] ?? null;
+    $id = (int) ($_POST['id'] ?? 0);
     $title = $_POST['title'] ?? null;
     $description = $_POST['description'] ?? null;
 
@@ -58,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
 
     if ($update) {
         header("Location: ./topics.php");
+        exit;
     }
 }
 ?>
@@ -136,20 +140,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
                                                 foreach ($topics as $topic) {
                                                     echo "<tr>";
                                                     echo "<td>{$count}</td>";
-                                                    echo "<td>{$topic['title']}</td>";
-                                                    echo "<td>{$topic['description']}</td>";
-                                                    echo "<td><a href='" . SITE_PATH . "/test.php?url={$topic['url']}' target='_blank'>/test.php?url={$topic['url']}</a></td>";
+                                                    echo "<td>" . e($topic['title']) . "</td>";
+                                                    echo "<td>" . e($topic['description']) . "</td>";
+                                                    echo "<td><a href='" . SITE_PATH . "/test.php?url=" . e($topic['url']) . "' target='_blank'>/test.php?url=" . e($topic['url']) . "</a></td>";
                                                     echo "<td>
                                                             <button class='btn btn-warning btn-sm' 
                                                                     data-bs-toggle='modal' 
                                                                     data-bs-target='#updateModal' 
-                                                                    data-id='{$topic['id']}' 
-                                                                    data-title='{$topic['title']}' 
-                                                                    data-description='{$topic['description']}'>
+                                                                    data-id='" . e($topic['id']) . "' 
+                                                                    data-title='" . e($topic['title']) . "' 
+                                                                    data-description='" . e($topic['description']) . "'>
                                                                 Update
                                                             </button>
                                                             <form method='POST' action='topics.php' class='d-inline'>
-                                                                <input type='hidden' name='id' value='{$topic['id']}'>
+                                                                <input type='hidden' name='id' value='" . e($topic['id']) . "'>
                                                                 <button type='submit' name='delete' class='btn btn-danger btn-sm'>Delete</button>
                                                             </form>
                                                         </td>";

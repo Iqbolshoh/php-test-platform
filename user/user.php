@@ -1,19 +1,9 @@
 <?php
 
-session_start();
+include 'auth.php';
 
-if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
-    header("Location: ./login/");
-    exit;
-}
-
-include 'config.php';
-$query = new Database();
-
-$user_id = $_SESSION['user_id'];
-$result = $query->select('users', '*', "id = $user_id");
-
-$user = $result[0];
+$user_id = (int) $_SESSION['user_id'];
+$user = $current_user;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $first_name = $_POST['first_name'];
     $last_name = $_POST['last_name'];
@@ -42,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ], "id = $user_id");
     }
 
-    header("Location: " . $_SERVER['HTTP_REFERER']);
+    header("Location: ./user.php");
     exit;
 }
 ?>

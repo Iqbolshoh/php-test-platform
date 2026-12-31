@@ -110,7 +110,7 @@ if (isset($_GET['delete_id'])) {
                                 <div class="dropdownBox">
                                     <h4>Add Dropdown</h4>
                                     <form method="post">
-                                        <input type="hidden" name="lesson_id" value="<?= $lessonid ?>">
+                                        <input type="hidden" name="lesson_id" value="<?= e($lessonid) ?>">
                                         <div class="form-group">
                                             <label>New Question:</label>
                                             <textarea name="question" class="form-control" rows="4" placeholder="Enter the question" required></textarea>
@@ -129,14 +129,14 @@ if (isset($_GET['delete_id'])) {
                                             <input type="hidden" name="id[<?= $dropdown['id'] ?>]" value="<?= $dropdown['id'] ?>">
                                             <div class="form-group">
                                                 <label>Question:</label>
-                                                <textarea name="question[<?= $dropdown['id'] ?>]" class="form-control" rows="4" placeholder="Enter the question" required><?= $dropdown['question'] ?></textarea>
+                                                <textarea name="question[<?= $dropdown['id'] ?>]" class="form-control" rows="4" placeholder="Enter the question" required><?= e($dropdown['question']) ?></textarea>
                                             </div>
                                             <div class="form-group">
                                                 <label>Correct Answer:</label>
-                                                <input type="text" name="correct_answer[<?= $dropdown['id'] ?>]" value="<?= $dropdown['correct_answer'] ?>" class="form-control">
+                                                <input type="text" name="correct_answer[<?= $dropdown['id'] ?>]" value="<?= e($dropdown['correct_answer']) ?>" class="form-control">
                                             </div>
                                             <div class="form-group">
-                                                <a href="?lessonid=<?= $lessonid ?>&delete_id=<?= $dropdown['id'] ?>" class="btn btn-danger">Delete</a>
+                                                <a href="?lessonid=<?= e($lessonid) ?>&delete_id=<?= $dropdown['id'] ?>" class="btn btn-danger">Delete</a>
                                             </div>
                                             <hr>
                                         <?php endforeach; ?>
@@ -154,7 +154,7 @@ if (isset($_GET['delete_id'])) {
                                         <option value="" selected disabled>-- Select a Lesson --</option>
                                         <?php foreach ($lessons as $index => $lesson): ?>
                                             <option value="<?= $lesson['id'] ?>" <?= $lesson['id'] == $lessonid ? 'selected' : '' ?>>
-                                                <?= $index + 1 . ". " . $lesson['title'] ?>
+                                                <?= $index + 1 . '. ' . e($lesson['title']) ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>

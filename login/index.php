@@ -16,8 +16,8 @@ if (!empty($_COOKIE['username']) && !empty($_COOKIE['session_token']) && session
 }
 
 if (!empty($_COOKIE['username'])) {
-    $username = $_COOKIE['username'];
-    $user = $query->select('users', 'id, role', "username = ?", [$username], 's')[0] ?? null;
+    $user = $query->userFromCookies();
+    $username = $user['username'] ?? null;
 
     if (!empty($user)) {
         $_SESSION['loggedin'] = true;
@@ -80,10 +80,17 @@ if (
 ) {
 
     $username = strtolower(trim($_POST['username']));
-    $password = $query->hashPassword($_POST['password']);
-    $user = $query->select('users', '*', "username = ? AND password = ?", [$username, $password], 'ss')[0] ?? null;
+    $password = (string) ($_POST['password'] ?? '');
+    $user = $query->select('users', '*', "username = ?", [$username], 's')[0] ?? null;
+    if (!empty($user) && !$query->verifyPassword($password, $user['password'])) {
+        $user = null;
+    }
+    if (!empty($user) && password_needs_rehash($user['password'], PASSWORD_DEFAULT)) {
+        $query->update('users', ['password' => $query->hashPassword($password)], 'id = ?', [$user['id']], 'i');
+    }
 
     if (!empty($user)) {
+        session_regenerate_id(true);
         $_SESSION['loggedin'] = true;
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
@@ -98,7 +105,7 @@ if (
             setcookie($name, $value, [
                 'expires' => time() + (86400 * 30),
                 'path' => '/',
-                'secure' => true,
+                'secure' => str_starts_with(SITE_PATH, 'https://'),
                 'httponly' => true,
                 'samesite' => 'Strict'
             ]);

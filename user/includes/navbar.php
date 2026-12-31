@@ -93,7 +93,7 @@ function pagePath($pageTitle, $breadcrumb)
                 <img src="./src/images/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
             </div>
             <div class="info">
-                <a href="./user.php" class="d-block"><?= $_SESSION['last_name'] . " " . $_SESSION['first_name'] ?></a>
+                <a href="./user.php" class="d-block"><?= e($_SESSION['last_name'] . ' ' . $_SESSION['first_name']) ?></a>
             </div>
         </div>
 

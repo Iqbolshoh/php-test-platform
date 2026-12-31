@@ -18,16 +18,16 @@
             <div class="footer-social">
                 <h3>Follow Us</h3>
                 <ul>
-                    <li><a href="https://t.me/+998776030033" target="_blank">Telegram</a></li>
-                    <li><a href="https://www.instagram.com/iqbolshoh_777" target="_blank">Instagram</a></li>
-                    <li><a href="https://x.com/iqbolshoh_777" target="_blank">X</a></li>
-                    <li><a href="https://www.linkedin.com/in/iqbolshoh" target="_blank">LinkedIn</a></li>
+                    <li><a href="https://t.me/+998997799333" target="_blank">Telegram</a></li>
+                    <li><a href="https://instagram.com/iqbolshoh.dev" target="_blank">Instagram</a></li>
+                    <li><a href="https://x.com/iqbolshoh_dev" target="_blank">X</a></li>
+                    <li><a href="https://linkedin.com/in/iqbolshoh" target="_blank">LinkedIn</a></li>
                 </ul>
             </div>
         </div>
 
         <div class="footer-bottom">
-            <p>&copy; 2025 Test Platform. All Rights Reserved.</p><br>
+            <p>&copy; 2026 Test Platform. All Rights Reserved.</p><br>
         </div>
     </div>
 </footer>

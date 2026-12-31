@@ -31,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (isset($_POST['update_true_false'])) {
         foreach ($_POST['statement'] as $id => $statement) {
+            $id = (int) $id;
             $statement = ($statement);
             $is_true = isset($_POST['is_true'][$id]) ? 1 : 0;
 
@@ -46,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
 if (isset($_GET['delete_id'])) {
-    $delete_id = $_GET['delete_id'];
+    $delete_id = (int) $_GET['delete_id'];
     $query->delete('tru_false', "id = '$delete_id'");
     header("Location: true_false.php?lessonid=$lessonid");
     exit;
@@ -161,7 +162,7 @@ if (isset($_GET['delete_id'])) {
                                     <div class="form-container">
                                         <h4>Add New True/False Question</h4>
                                         <form method="POST">
-                                            <input type="hidden" name="lessonid" value="<?= $lessonid ?>">
+                                            <input type="hidden" name="lessonid" value="<?= e($lessonid) ?>">
 
                                             <div class="form-group">
                                                 <label for="statement">Question Statement</label>
@@ -194,13 +195,13 @@ if (isset($_GET['delete_id'])) {
                                                         <tr>
                                                             <td><?= $index + 1 ?></td>
                                                             <td>
-                                                                <textarea name="statement[<?= $question['id'] ?>]" class="form-control" rows="3"><?= $question['statement'] ?></textarea>
+                                                                <textarea name="statement[<?= $question['id'] ?>]" class="form-control" rows="3"><?= e($question['statement']) ?></textarea>
                                                             </td>
                                                             <td>
                                                                 <input type="checkbox" name="is_true[<?= $question['id'] ?>]" <?= $question['is_true'] ? 'checked' : '' ?>>
                                                             </td>
                                                             <td>
-                                                                <a href="true_false.php?lessonid=<?= $lessonid ?>&delete_id=<?= $question['id'] ?>" class="btn btn-danger btn-sm">Delete</a>
+                                                                <a href="true_false.php?lessonid=<?= e($lessonid) ?>&delete_id=<?= $question['id'] ?>" class="btn btn-danger btn-sm">Delete</a>
                                                             </td>
                                                         </tr>
                                                     <?php endforeach; ?>
@@ -224,7 +225,7 @@ if (isset($_GET['delete_id'])) {
                                         <option value="" selected disabled>-- Select a Lesson --</option>
                                         <?php foreach ($lessons as $index => $lesson): ?>
                                             <option value="<?= $lesson['id'] ?>" <?= $lesson['id'] == $lessonid ? 'selected' : '' ?>>
-                                                <?= $index + 1 . ". " . $lesson['title'] ?>
+                                                <?= $index + 1 . '. ' . e($lesson['title']) ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>

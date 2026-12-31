@@ -1,6 +1,6 @@
 <?php include 'auth.php'?>
 <?php
-$user = $query->select('users', '*')[0];
+$user = $current_user;
 $topics = $query->select('subjects', '*');
 $results = $query->select('results', '*');
 
@@ -48,9 +48,9 @@ $question = $tests + $tru_falses + $dropdowns + $fill_in_the_blanks + $matchings
 
               <div class="small-box bg-info">
                 <div class="inner">
-                  <h3><?= $user['first_name'] ?></h3>
+                  <h3><?= e($user['first_name']) ?></h3>
 
-                  <p><?= $user['email'] ?></p>
+                  <p><?= e($user['email']) ?></p>
                 </div>
                 <div class="icon">
                   <i class="ion ion-bag"></i>
