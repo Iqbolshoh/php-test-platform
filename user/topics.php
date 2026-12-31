@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
-    <title>AdminLTE 3 | Topics</title>
+    <title>Topics | PHP Test Platform</title>
     <?php include 'includes/css.php'; ?>
 </head>
 <style>

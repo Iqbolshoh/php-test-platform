@@ -109,7 +109,7 @@ if (isset($_GET['url'])) {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Test | <?= e($subject[0]['title']) ?></title>
+        <title><?= e($subject[0]['title']) ?> | PHP Test Platform</title>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     </head>
 

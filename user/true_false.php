@@ -62,7 +62,7 @@ if (isset($_GET['delete_id'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
-    <title>Admin | True/False</title>
+    <title>True/False | PHP Test Platform</title>
     <?php include 'includes/css.php'; ?>
 </head>
 

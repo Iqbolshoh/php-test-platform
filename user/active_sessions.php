@@ -32,7 +32,7 @@ if (isset($_POST['update_session'])) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>AdminLTE 3 | Active Sessions</title>
+    <title>Active Sessions | PHP Test Platform</title>
     <?php include 'includes/css.php'; ?>
 </head>
 
