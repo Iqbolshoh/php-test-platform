@@ -3,6 +3,11 @@
 
 $lessonid = isset($_GET['lessonid']) ? intval($_GET['lessonid']) : null;
 
+if ($lessonid !== null && !in_array($lessonid, $owned_subject_ids, true)) {
+    header('Location: ./topics.php');
+    exit;
+}
+
 if ($lessonid !== null) {
     $lessons_test = $query->select('subjects', '*', "id = '$lessonid'");
 } else {
@@ -48,8 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $options = $_POST['options'];
         $correct_option = $_POST['correct_option'];
 
-        $query->update('test', ['question' => $question], "id = $test_id");
-        $query->delete('test_options', "test_id = $test_id");
+        $query->update('test', ['question' => $question], "id = $test_id AND subject_id IN ($owned_ids_sql)");
+        $query->delete('test_options', "test_id = $test_id AND test_id IN (SELECT id FROM test WHERE subject_id IN ($owned_ids_sql))");
 
         foreach ($options as $index => $option) {
             $query->insert('test_options', [
@@ -65,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if (isset($_GET['delete_id'])) {
     $delete_id = (int) $_GET['delete_id'];
-    $query->delete('test', "id = '$delete_id'");
+    $query->delete('test', "id = '$delete_id' AND subject_id IN ($owned_ids_sql)");
     header("Location: ?lessonid=$lessonid");
     exit;
 }

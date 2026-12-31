@@ -19,7 +19,7 @@ function generateSlug($query, $title, $excludeId = null)
     return $slug;
 }
 
-$topics = $query->select('subjects', '*');
+$topics = $query->select('subjects', '*', 'user_id = ?', [(int) $_SESSION['user_id']], 'i');
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['insert'])) {
     $title = $_POST['title'];
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['insert'])) {
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete'])) {
     $id = (int) $_POST['id'];
-    $delete = $query->delete('subjects', "id = $id");
+    $delete = $query->delete('subjects', "id = $id AND user_id = " . (int) $_SESSION['user_id']);
 
     if ($delete) {
         header("Location: ./topics.php");
@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         'title' => $title,
         'description' => $description,
         'url' => generateSlug($query, $title, $id)
-    ], "id = $id");
+    ], "id = $id AND user_id = " . (int) $_SESSION['user_id']);
 
     if ($update) {
         header("Location: ./topics.php");
