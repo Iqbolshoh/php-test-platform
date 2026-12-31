@@ -57,31 +57,58 @@
 - CSRF tokens on the login and sign-up forms; the session ID is regenerated on login.
 - "Remember me" cookies are honoured only while their session is still listed in **Active Sessions**.
 - **Active Sessions** page — every device you are logged in on (device, IP, last activity); rename or revoke any of them.
+- 🔒 **Owner-only data** — topics, questions and results are visible and editable only by the account that created them.
 - User-generated text is escaped with `htmlspecialchars()`; queries use prepared statements or integer-cast IDs.
 
 ## 👀 Screenshots
 
-| Home page | Login |
-| :---: | :---: |
-| ![Home page](./screenshots/home.jpg) | ![Login](./screenshots/login.jpg) |
-| **Dashboard** | **Topics** |
-| ![Dashboard](./screenshots/dashboard.jpg) | ![Topics](./screenshots/topics.jpg) |
-| **Multiple-choice editor** | **Matching editor** |
-| ![Multiple-choice editor](./screenshots/questions.jpg) | ![Matching editor](./screenshots/matching.jpg) |
-| **Instant score** | **Results** |
-| ![Instant score](./screenshots/score.jpg) | ![Results](./screenshots/results.jpg) |
-| **Active sessions** | |
-| ![Active sessions](./screenshots/sessions.jpg) | |
+All screenshots were taken from a fresh local install with the demo data and real quiz attempts.
 
-### 📱 Mobile
+### 🌐 Public pages
+
+| Home page | Public quiz |
+| :---: | :---: |
+| ![Home page](./screenshots/home.jpg) | ![Public quiz](./screenshots/quiz.jpg) |
+| **Instant score** | **Login** |
+| ![Instant score](./screenshots/score.jpg) | ![Login](./screenshots/login.jpg) |
+| **Wrong password** | **Sign-up** |
+| ![Wrong password](./screenshots/login-error.jpg) | ![Sign-up](./screenshots/signup.jpg) |
+| **Live "username taken" check** | **Registration successful** |
+| ![Username taken](./screenshots/signup-taken.jpg) | ![Registration successful](./screenshots/signup-success.jpg) |
+
+### 🛠️ Admin panel
+
+| Dashboard | Profile settings |
+| :---: | :---: |
+| ![Dashboard](./screenshots/dashboard.jpg) | ![Profile settings](./screenshots/profile.jpg) |
+| **Topics** | **Active sessions** |
+| ![Topics](./screenshots/topics.jpg) | ![Active sessions](./screenshots/sessions.jpg) |
+| **Multiple-choice questions** | **True / False statements** |
+| ![Multiple-choice questions](./screenshots/question-test.jpg) | ![True / False statements](./screenshots/question-true-false.jpg) |
+| **Dropdown questions** | **Fill-in-the-blank sentences** |
+| ![Dropdown questions](./screenshots/question-dropdown.jpg) | ![Fill-in-the-blank sentences](./screenshots/question-fill-blank.jpg) |
+| **Matching pairs** | **Results per topic** |
+| ![Matching pairs](./screenshots/question-matching.jpg) | ![Results per topic](./screenshots/results.jpg) |
+| **Attempts of one topic** | |
+| ![Attempts of one topic](./screenshots/results-detail.jpg) | |
+
+### 🔒 Owner-only data
+
+Topics, questions and results belong to the account that created them. Another signed-in user who opens someone else's topic by id (for example `/user/test.php?lessonid=1`) is sent back to their own **Topics** page, and someone else's results come back empty; edits and deletes are limited to your own topics as well.
+
+| Foreign topic → redirected to own Topics | Foreign results → empty |
+| :---: | :---: |
+| ![Foreign topic redirects to own Topics](./screenshots/owner-only-redirect.jpg) | ![Foreign results are empty](./screenshots/owner-only-results.jpg) |
+
+### 📱 Mobile (390 px)
 
 | Home | Quiz | Score | Login |
 | :---: | :---: | :---: | :---: |
 | <img src="./screenshots/mobile-home.jpg" alt="Mobile home" width="180"> | <img src="./screenshots/mobile-quiz.jpg" alt="Mobile quiz" width="180"> | <img src="./screenshots/mobile-score.jpg" alt="Mobile score" width="180"> | <img src="./screenshots/mobile-login.jpg" alt="Mobile login" width="180"> |
-| **Dashboard** | **Topics** | **Questions** | **Results** |
-| <img src="./screenshots/mobile-dashboard.jpg" alt="Mobile dashboard" width="180"> | <img src="./screenshots/mobile-topics.jpg" alt="Mobile topics" width="180"> | <img src="./screenshots/mobile-questions.jpg" alt="Mobile question editor" width="180"> | <img src="./screenshots/mobile-results.jpg" alt="Mobile results" width="180"> |
-| **Matching** | **Sessions** | | |
-| <img src="./screenshots/mobile-matching.jpg" alt="Mobile matching editor" width="180"> | <img src="./screenshots/mobile-sessions.jpg" alt="Mobile active sessions" width="180"> | | |
+| **Sign-up** | **Dashboard** | **Topics** | **Questions** |
+| <img src="./screenshots/mobile-signup.jpg" alt="Mobile sign-up" width="180"> | <img src="./screenshots/mobile-dashboard.jpg" alt="Mobile dashboard" width="180"> | <img src="./screenshots/mobile-topics.jpg" alt="Mobile topics" width="180"> | <img src="./screenshots/mobile-question-test.jpg" alt="Mobile question editor" width="180"> |
+| **Matching** | **Results** | **Profile** | |
+| <img src="./screenshots/mobile-question-matching.jpg" alt="Mobile matching editor" width="180"> | <img src="./screenshots/mobile-results.jpg" alt="Mobile results" width="180"> | <img src="./screenshots/mobile-profile.jpg" alt="Mobile profile" width="180"> | |
 
 ## 🧭 How to Use
 
