@@ -3,6 +3,11 @@
 
 $lessonid = isset($_GET['lessonid']) ? intval($_GET['lessonid']) : null;
 
+if ($lessonid !== null && !in_array($lessonid, $owned_subject_ids, true)) {
+    header('Location: ./topics.php');
+    exit;
+}
+
 if ($lessonid !== null) {
     $lessons_test = $query->select('subjects', '*', "id = '$lessonid'");
 } else {
@@ -39,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $query->update('matching', [
             'left_side' => $left_side,
             'right_side' => $right_side
-        ], "id = $matching_id");
+        ], "id = $matching_id AND subject_id IN ($owned_ids_sql)");
     }
     header("Location: ?lessonid=$lessonid");
     exit;
@@ -47,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if (isset($_GET['delete_id'])) {
     $delete_id = (int) $_GET['delete_id'];
-    $query->delete('matching', "id = '$delete_id'");
+    $query->delete('matching', "id = '$delete_id' AND subject_id IN ($owned_ids_sql)");
     header("Location: ?lessonid=$lessonid");
     exit;
 }
