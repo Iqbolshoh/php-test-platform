@@ -135,7 +135,7 @@ cd php-test-platform
 
 ### 2️⃣ Create the database
 
-`database.sql` **drops and recreates** a database called `test_platform`, then creates the tables and the demo data:
+`database.sql` creates a database called `test_platform` if it does not exist yet (an existing database is never dropped), then creates the tables and the demo data:
 
 ```bash
 mysql -u root -p < database.sql

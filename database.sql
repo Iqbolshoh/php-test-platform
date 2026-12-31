@@ -1,6 +1,4 @@
-DROP DATABASE IF EXISTS test_platform;
-
-CREATE DATABASE IF NOT EXISTS test_platform;
+CREATE DATABASE IF NOT EXISTS test_platform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 USE test_platform;
 
